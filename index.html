@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Defense Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            border: 1px solid black;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Tower Defense Game</h1>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script>
+        // Game parameters
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const towers = [];
+        const enemies = [];
+        let score = 0;
+
+        // Enemy class
+        class Enemy {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.health = 100;
+            }
+            update() {
+                this.x -= 1; // Move towards the left
+                if (this.x < 0) {
+                    score -= 10; // Lose score if enemy reaches the end
+                    this.health = 0;
+                }
+            }
+            draw() {
+                ctx.fillStyle = 'red';
+                ctx.fillRect(this.x, this.y, 30, 30);
+            }
+        }
+
+        // Tower class
+        class Tower {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+            }
+            attack() {
+                if (enemies.length > 0) {
+                    enemies[0].health -= 10;
+                    if (enemies[0].health <= 0) {
+                        score += 20;
+                        enemies.shift();
+                    }
+                }
+            }
+            draw() {
+                ctx.fillStyle = 'blue';
+                ctx.fillRect(this.x, this.y, 20, 20);
+            }
+        }
+
+        // Game logic
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillText('Score: ' + score, 10, 20);
+            towers.forEach(tower => tower.draw());
+            enemies.forEach(enemy => enemy.draw());
+            enemies.forEach(enemy => enemy.update());
+        }
+
+        // Create enemy every 1000ms
+        setInterval(() => {
+            enemies.push(new Enemy(canvas.width, Math.random() * canvas.height));
+        }, 1000);
+
+        // Create tower on canvas click
+        canvas.addEventListener('click', (event) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            towers.push(new Tower(x, y));
+        });
+
+        // Game loop
+        setInterval(gameLoop, 100);
+    </script>
+</body>
+</html>
